@@ -51,7 +51,7 @@
 You need Apple's free Command Line Tools (`xcode-select --install`); full Xcode isn't required.
 
 ```bash
-git clone <repo-url> && cd floating-lyrics
+git clone https://github.com/kristoffercanimo/floating-lyrics.git && cd floating-lyrics
 ./build.sh
 open "Floating Lyrics.app"
 ```
