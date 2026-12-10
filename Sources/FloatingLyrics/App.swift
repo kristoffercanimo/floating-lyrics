@@ -200,6 +200,24 @@ final class LyricsPanel: NSPanel {
 
     override var canBecomeKey: Bool { false }
 
+    /// Games in exclusive full screen (e.g. League of Legends) capture the display and sit at
+    /// the "shielding" level, above every normal window. While one does, float just above it;
+    /// otherwise stay at the normal floating level, below system alerts and dialogs.
+    func updateLevel() {
+        let shield = Int(CGShieldingWindowLevel())
+        let captured = (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            as? [[String: Any]] ?? [])
+            .contains { w in
+                (w[kCGWindowOwnerPID as String] as? pid_t) != getpid() &&
+                (w[kCGWindowLayer as String] as? Int ?? 0) >= shield
+            }
+        let want: NSWindow.Level = captured ? NSWindow.Level(rawValue: shield + 1) : .statusBar
+        if level != want {
+            level = want
+            if isVisible { orderFrontRegardless() }
+        }
+    }
+
     /// SwiftUI's inner views refuse "move window by background", so while unlocked
     /// any press anywhere in the panel starts a window drag directly.
     override func sendEvent(_ event: NSEvent) {
@@ -306,6 +324,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .store(in: &subscriptions)
 
         controller.start()
+        panel.updateLevel()
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.panel.updateLevel() }
 
         if !UserDefaults.standard.bool(forKey: "welcomeShown") {
             UserDefaults.standard.set(true, forKey: "welcomeShown")
