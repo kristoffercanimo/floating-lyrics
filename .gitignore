@@ -3,6 +3,8 @@
 .swiftpm/
 *.app
 dist/
+bin/
+obj/
 
 # macOS
 .DS_Store

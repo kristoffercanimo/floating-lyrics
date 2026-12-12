@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="Resources/AppIcon.png" width="128" alt="Floating Lyrics icon">
+  <img src="mac/Resources/AppIcon.png" width="128" alt="Floating Lyrics icon">
 </p>
 
 <h1 align="center">Floating Lyrics</h1>
 
-<p align="center">Synced lyrics floating on top of everything on your Mac, for whatever's playing in Spotify or Apple Music.</p>
+<p align="center">Synced lyrics floating on top of everything on your Mac or Windows PC, for whatever's playing in Spotify or Apple Music.</p>
 
 <!-- TBC: add screenshots to docs/ and uncomment
 <p align="center">
@@ -16,26 +16,28 @@
 ## Features
 
 - **Two styles.** *Three Lines* shows the previous, current and next line. *Karaoke* shows one line that fills in as it's sung.
-- **Floats over everything**, including full-screen apps, on every Space. Clicks pass straight through.
+- **Floats over everything**, including full-screen apps and games (on Windows, set the game to Borderless). Clicks pass straight through.
 - **Spotify and Apple Music.** Follows whichever one is playing.
 - **Make it yours.** Any installed font and weight, text size, colour (or the album cover's colour), shadow strength and window width, with a live preview.
 - **Place it anywhere.** Top, centre or bottom of the screen, or unlock it and drag.
 - **Fix timing.** Nudge a song's lyrics earlier or later; it's remembered per song.
 - **Auto-hide** when music is paused, a song has no lyrics, or an app is full screen.
-- **Global shortcut** (⌥⌘L by default) to show or hide from any app.
+- **Global shortcut** (⌥⌘L on Mac, Ctrl+Alt+L on Windows) to show or hide from any app.
 - Lyrics are saved after the first lookup, so replays work offline.
 
 ## Requirements
 
-- macOS 13 Ventura or later (Apple silicon or Intel)
+- **Mac:** macOS 13 Ventura or later (Apple silicon or Intel)
+- **Windows:** Windows 10 (1809 or later) or Windows 11, 64-bit
 - The Spotify desktop app or Apple Music. The Spotify web player isn't supported.
 
 ## Install
 
-### Download
+Download `Floating-Lyrics-<version>.zip` from [Releases](../../releases) and unzip it. Inside are a **Mac** folder and a **Windows** folder.
 
-1. Download `Floating-Lyrics-<version>.zip` from [Releases](../../releases) and unzip it.
-2. Move **Floating Lyrics.app** to your Applications folder and open it.
+### Mac
+
+1. Move **Floating Lyrics.app** to your Applications folder and open it.
 3. macOS blocks it the first time, because the app isn't notarised by Apple (that needs a paid developer account). Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**, then confirm.
 
    Or, in Terminal:
@@ -46,19 +48,38 @@
 
 4. When macOS asks to let Floating Lyrics control Spotify or Music, click **OK**.
 
-### Build from source
+### Windows
 
-You need Apple's free Command Line Tools (`xcode-select --install`); full Xcode isn't required.
+1. Put **FloatingLyrics.exe** anywhere you like and double-click it. It's one self-contained file; nothing else to install.
+2. Windows may say *Windows protected your PC*, because the app isn't signed with a paid certificate. Click **More info**, then **Run anyway**.
+3. The icon sits near the clock (click the **^** arrow if it's hidden). Right-click it for every option, including **Start with Windows**.
+4. **Games:** the lyrics float over games in **Borderless** or Windowed mode. Nothing can draw over exclusive Fullscreen, so in League of Legends pick **Settings › Video › Window Mode › Borderless**. The app only places a window on top and never touches the game, so it's fine with anti-cheat.
+
+### Build from source
 
 ```bash
 git clone https://github.com/kristoffercanimo/floating-lyrics.git && cd floating-lyrics
-./build.sh
-open "Floating Lyrics.app"
 ```
+
+**Mac** needs Apple's free Command Line Tools (`xcode-select --install`); full Xcode isn't required.
+
+```bash
+./mac/build.sh && open "mac/Floating Lyrics.app"
+```
+
+**Windows** needs the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). It builds on Windows, macOS or Linux.
+
+```bash
+dotnet publish windows -c Release -o dist/win
+```
+
+`./release.sh` builds both and makes the release zip.
 
 ## Using it
 
-Everything lives under the speech-bubble icon in the menu bar:
+On Windows, the same options are in the tray icon's right-click menu, plus **Start with Windows**. Left-click the icon to show or hide the lyrics.
+
+On Mac, everything lives under the speech-bubble icon in the menu bar:
 
 | Menu item | What it does | Key (menu open) |
 |---|---|---|
@@ -73,18 +94,20 @@ Everything lives under the speech-bubble icon in the menu bar:
 
 ## How it works
 
-- **What's playing.** Reads the track and playback position from Spotify or Music through AppleScript, which is why macOS asks for Automation permission. It only reads; it never controls playback, and it never launches either app.
-- **Lyrics.** Looked up on [LRCLIB](https://lrclib.net), a free, open lyrics database. Saved copies live in `~/Library/Caches/FloatingLyrics`.
+- **What's playing (Windows).** Reads the track and position from Windows' media sessions, the same source as the volume flyout. Only Spotify and Apple Music are followed.
+- **What's playing (Mac).** Reads the track and playback position from Spotify or Music through AppleScript, which is why macOS asks for Automation permission. It only reads; it never controls playback, and it never launches either app.
+- **Lyrics.** Looked up on [LRCLIB](https://lrclib.net), a free, open lyrics database. Saved copies live in `~/Library/Caches/FloatingLyrics` on Mac and `%LOCALAPPDATA%\FloatingLyrics` on Windows.
 
 ## Privacy
 
 - To find lyrics, the song's title, artist, album and length are sent to lrclib.net.
-- With album colours on, the cover image is downloaded from Spotify's image server (Apple Music covers are read locally).
-- Nothing else leaves your Mac. No accounts, analytics or tracking.
+- With album colours on (Mac), the cover image is downloaded from Spotify's image server (Apple Music covers are read locally). On Windows the cover is read locally.
+- Nothing else leaves your computer. No accounts, analytics or tracking.
 
 ## Troubleshooting
 
-- **"Permission needed" or no lyrics:** check **System Settings › Privacy & Security › Automation** and turn on Spotify and Music under Floating Lyrics.
+- **Lyrics hidden behind a game (Windows):** switch the game to Borderless.
+- **"Permission needed" or no lyrics (Mac):** check **System Settings › Privacy & Security › Automation** and turn on Spotify and Music under Floating Lyrics.
 - **"No lyrics found":** LRCLIB doesn't have that song yet. You can [add lyrics to LRCLIB](https://lrclib.net) for everyone.
 - **Lyrics slightly early or late:** use Show Lyrics Earlier / Later from the menu.
 
