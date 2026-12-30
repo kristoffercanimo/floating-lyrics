@@ -56,6 +56,8 @@ final class LyricsController {
     private(set) var track: Track?
     var onTrackChange: ((Track?) -> Void)?
     var onOffsetChange: ((Double) -> Void)?
+    /// The current track's cover image, a moment after it changes.
+    var onArtwork: ((Data) -> Void)?
 
     private let readers = [PlayerReader(.spotify), PlayerReader(.music)]
     private var artworkTask: Task<Void, Never>?
@@ -63,7 +65,7 @@ final class LyricsController {
     private let store = LyricsStore()
     private var lyrics: Lyrics?
     private var lookup: Task<Void, Never>?
-    private var isPlaying = false
+    private(set) var isPlaying = false
     private var polledPosition = 0.0
     private var polledAt = Date()
     private var lastPlayingAt = Date.distantPast
@@ -172,16 +174,24 @@ final class LyricsController {
         model.albumColour = nil
         guard let t = track, !isAd, let reader = readers.first(where: { $0.player == t.source }) else { return }
         artworkTask = Task { [weak self] in
-            guard let data = await reader.artwork(), !Task.isCancelled else { return }
+            // A streamed song's cover can lag behind the song itself, so ask again for a while.
+            var found: Data?
+            for wait in [0, 0.5, 1, 2, 4, 8] {
+                if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
+                if Task.isCancelled { return }
+                if let d = await reader.artwork(), NSImage(data: d) != nil { found = d; break }
+            }
+            guard let data = found, !Task.isCancelled else { return }
             let colour = AlbumColour.from(data)
             await MainActor.run {
                 guard let self, self.track == t else { return }
+                self.onArtwork?(data)
                 withAnimation(.easeInOut(duration: 0.6)) { self.model.albumColour = colour }
             }
         }
     }
 
-    private var isAd: Bool { track?.id.hasPrefix("spotify:ad:") == true }
+    var isAd: Bool { track?.id.hasPrefix("spotify:ad:") == true }
 
     private func load(_ t: Track) {
         if isAd { show("", "", "", note: ""); return }

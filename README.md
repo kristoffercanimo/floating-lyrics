@@ -20,6 +20,7 @@
 - **Spotify and Apple Music.** Follows whichever one is playing.
 - **Make it yours.** Any installed font and weight, text size, colour (or the album cover's colour), shadow strength and window width, with a live preview.
 - **Place it anywhere.** Top, centre or bottom of the screen, or unlock it and drag.
+- **Song card (Mac).** When the song changes, a small card with the cover, title and artist pops in at the top centre, then fades over to the bottom left corner and stays there. It uses Liquid Glass on macOS 26 and later, and follows light and dark mode. Turn it off in Settings › General.
 - **Fix timing.** Nudge a song's lyrics earlier or later; it's remembered per song.
 - **Auto-hide** when music is paused, a song has no lyrics, or an app is full screen.
 - **Global shortcut** (⌥⌘L on Mac, Ctrl+Alt+L on Windows) to show or hide from any app.
@@ -101,7 +102,7 @@ On Mac, everything lives under the speech-bubble icon in the menu bar:
 ## Privacy
 
 - To find lyrics, the song's title, artist, album and length are sent to lrclib.net.
-- With album colours on (Mac), the cover image is downloaded from Spotify's image server (Apple Music covers are read locally). On Windows the cover is read locally.
+- For the song card and album colours (Mac), the cover image is downloaded from Spotify's image server (Apple Music covers are read locally). On Windows the cover is read locally.
 - Nothing else leaves your computer. No accounts, analytics or tracking.
 
 ## Troubleshooting

@@ -35,7 +35,8 @@ final class Settings: ObservableObject {
         "karaokePace": 1.0, "albumColours": false,
         "fontFamily": "system-rounded", "fontWeight": 3,
         "displayMode": DisplayMode.threeLines.rawValue, "shadowStrength": 1.0,
-        "hideWhenPaused": false, "hideWhenNoLyrics": false, "hideInFullScreen": false
+        "hideWhenPaused": false, "hideWhenNoLyrics": false, "hideInFullScreen": false,
+        "songCard": true
     ]
 
     @Published var textScale: Double { didSet { d.set(textScale, forKey: "textScale") } }
@@ -56,6 +57,8 @@ final class Settings: ObservableObject {
     @Published var hideWhenPaused: Bool { didSet { d.set(hideWhenPaused, forKey: "hideWhenPaused") } }
     @Published var hideWhenNoLyrics: Bool { didSet { d.set(hideWhenNoLyrics, forKey: "hideWhenNoLyrics") } }
     @Published var hideInFullScreen: Bool { didSet { d.set(hideInFullScreen, forKey: "hideInFullScreen") } }
+    /// Show the current song on a card: top centre when it changes, then the bottom left corner.
+    @Published var songCard: Bool { didSet { d.set(songCard, forKey: "songCard") } }
     @Published var hotkey: HotkeyChoice { didSet { d.set(hotkey.rawValue, forKey: "hotkey") } }
     @Published var colour: Color {
         didSet {
@@ -79,6 +82,7 @@ final class Settings: ObservableObject {
         hideWhenPaused = d.bool(forKey: "hideWhenPaused")
         hideWhenNoLyrics = d.bool(forKey: "hideWhenNoLyrics")
         hideInFullScreen = d.bool(forKey: "hideInFullScreen")
+        songCard = d.bool(forKey: "songCard")
         hotkey = HotkeyChoice(rawValue: d.string(forKey: "hotkey") ?? "") ?? .optCmdL
         let c = d.array(forKey: "colour") as? [Double] ?? [1, 1, 1, 1]
         colour = c.count == 4 ? Color(.sRGB, red: c[0], green: c[1], blue: c[2], opacity: c[3]) : .white
@@ -247,6 +251,12 @@ struct SettingsView: View {
                 Picker("Show/hide shortcut", selection: $settings.hotkey) {
                     ForEach(HotkeyChoice.allCases) { Text($0.rawValue).tag($0) }
                 }
+            }
+            Section {
+                Toggle("Show a card with the current song", isOn: $settings.songCard)
+            } footer: {
+                Text("A new song pops in at the top centre, then the card settles in the bottom left corner. Not shown over full-screen apps.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section("Hide the lyrics automatically") {
                 Toggle("When music is paused", isOn: $settings.hideWhenPaused)

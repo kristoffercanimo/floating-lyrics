@@ -249,6 +249,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         AnyView(WelcomeView(openSettings: { self?.openSettings() }, close: close))
     }
     private let hotKey = GlobalHotKey()
+    private let songCard = SongCard()
+    private var cover: NSImage?
+    private let launchedAt = Date()
     private var subscriptions = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ note: Notification) {
@@ -303,6 +306,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         controller.onTrackChange = { [weak self] t in
             self?.trackItem.title = t.map { "\($0.name) · \($0.artist)" } ?? "Nothing playing"
+            self?.songChanged()
+        }
+        controller.onArtwork = { [weak self] data in
+            self?.cover = NSImage(data: data)
+            self?.songCard.setCover(self?.cover)
         }
         controller.onOffsetChange = { [weak self] o in
             let ms = String(format: "%.2fs", abs(o))
@@ -323,6 +331,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             .store(in: &subscriptions)
 
+        // Turning the card on shows it straight away; turning it off removes it.
+        settings.$songCard.dropFirst()
+            .sink { [weak self] on in if on { self?.showSongCard(announce: true) } else { self?.songCard.hide() } }
+            .store(in: &subscriptions)
+
         controller.start()
         panel.updateLevel()
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.panel.updateLevel() }
@@ -331,6 +344,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             UserDefaults.standard.set(true, forKey: "welcomeShown")
             welcomeWindow.show()
         }
+    }
+
+    private func songChanged() {
+        cover = nil
+        guard Settings.shared.songCard else { return }
+        // Straight to its corner for the song already on at launch, while paused, or behind a full-screen app.
+        showSongCard(announce: controller.isPlaying && !FullScreen.isActive
+                     && Date().timeIntervalSince(launchedAt) > 2)
+    }
+
+    private func showSongCard(announce: Bool) {
+        guard let t = controller.track, !controller.isAd else { songCard.hide(); return }
+        songCard.show(title: t.name, artist: t.artist, cover: cover,
+                      on: statusItem.button?.window?.screen, announce: announce)
     }
 
     @objc private func openSettings() { settingsWindow.show() }
